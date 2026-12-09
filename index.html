@@ -1,1 +1,207 @@
- index.html
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<title>GDCreativa AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10152b;color:white;font-family:Arial,sans-serif}
+header{padding:25px 15px;text-align:center;background:linear-gradient(120deg,#18264d,#5635a8)}
+header h1{margin:0;font-size:25px}
+header p{color:#ddd;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:#1b2440;border:1px solid #303c60;border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:19px}
+.tabs{display:flex;gap:8px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#8060ef;color:white;font-size:15px;font-weight:bold;margin-top:12px}
+.tabs button{margin:0;padding:12px 5px;font-size:13px}
+button.active{background:#a17bff}
+.secondary{background:#344568}
+label{display:block;margin:13px 0 7px;font-size:14px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #465477;border-radius:9px;background:#101a32;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+.preview{width:100%;max-height:300px;object-fit:contain;margin-top:12px;border-radius:10px}
+.status{color:#b7c6e9;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✨ GDCreativa AI Studio</h1>
+<p>Tu espacio de creación digital</p>
+</header>
+
+<main>
+<div class="card">
+<h2>🚀 Bienvenido</h2>
+<p>Prepara tus ideas y desarrolla tus proyectos creativos.</p>
+<div class="tabs">
+<button class="active" onclick="showTab('imagen',this)">🖼️ Imagen</button>
+<button onclick="showTab('video',this)">🎬 Vídeo</button>
+<button onclick="showTab('texto',this)">✍️ Texto</button>
+</div>
+</div>
+
+<section id="imagen" class="card">
+<h2>🖼️ Estudio de imágenes</h2>
+<label>Describe tu imagen</label>
+<textarea id="promptImg" placeholder="Describe la imagen que quieres crear..."></textarea>
+<label>Estilo artístico</label>
+<select id="styleImg">
+<option>Realista</option>
+<option>Cinematográfico</option>
+<option>Fantasía</option>
+<option>Anime</option>
+<option>3D profesional</option>
+<option>Fotografía artística</option>
+</select>
+<label>Formato</label>
+<select id="formatImg">
+<option>Cuadrado 1:1</option>
+<option>Vertical 9:16</option>
+<option>Horizontal 16:9</option>
+</select>
+<button onclick="makePrompt('imagen')">Preparar imagen</button>
+<button class="secondary" onclick="prepareAndCopy('imagen')">Preparar y copiar</button>
+</section>
+
+<section id="video" class="card" hidden>
+<h2>🎬 Estudio de vídeos</h2>
+<label>Describe tu vídeo</label>
+<textarea id="promptVideo" placeholder="Describe escenas, movimientos y ambiente..."></textarea>
+<label>Duración</label>
+<select id="duration">
+<option>5 segundos</option>
+<option>10 segundos</option>
+<option>15 segundos</option>
+<option>30 segundos</option>
+</select>
+<label>Estilo</label>
+<select id="styleVideo">
+<option>Cinematográfico</option>
+<option>Realista</option>
+<option>Documental</option>
+<option>Animación 3D</option>
+</select>
+<button onclick="makePrompt('video')">Preparar vídeo</button>
+<button class="secondary" onclick="prepareAndCopy('video')">Preparar y copiar</button>
+</section>
+
+<section id="texto" class="card" hidden>
+<h2>✍️ Estudio de textos</h2>
+<label>Tipo de contenido</label>
+<select id="textType">
+<option>Enseñanza poderosa</option>
+<option>Guion para vídeo</option>
+<option>Historia inspiradora</option>
+<option>Publicación para redes</option>
+<option>Reflexión motivacional</option>
+</select>
+<label>Tu idea</label>
+<textarea id="promptText" placeholder="Escribe tu idea..."></textarea>
+<button onclick="makePrompt('texto')">Preparar contenido</button>
+<button class="secondary" onclick="prepareAndCopy('texto')">Preparar y copiar</button>
+</section>
+
+<div class="card">
+<h2>📁 Mis imágenes</h2>
+<p class="status">Selecciona una imagen de tu teléfono para visualizarla.</p>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" class="preview" hidden alt="Vista previa">
+</div>
+
+<div class="card">
+<h2>📋 Resultado</h2>
+<textarea id="result" placeholder="Aquí aparecerá tu contenido..." readonly></textarea>
+<button class="secondary" onclick="copyResult()">Copiar resultado</button>
+<p class="status" id="status">GDCreativa AI Studio está lista.</p>
+</div>
+</main>
+
+<footer>
+GDCreativa AI Studio © 2026<br>
+Creando nuevas posibilidades.
+</footer>
+
+<script>
+function showTab(id,btn){
+['imagen','video','texto'].forEach(name=>{
+document.getElementById(name).hidden=name!==id;
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function makePrompt(type){
+let result='';
+if(type==='imagen'){
+let p=document.getElementById('promptImg').value.trim();
+if(!p){alert('Escribe primero tu idea.');return false;}
+result='Crear una imagen de estilo '+document.getElementById('styleImg').value+
+'. Formato: '+document.getElementById('formatImg').value+
+'. Descripción: '+p;
+}
+if(type==='video'){
+let p=document.getElementById('promptVideo').value.trim();
+if(!p){alert('Describe primero tu vídeo.');return false;}
+result='Crear un vídeo de '+document.getElementById('duration').value+
+'. Estilo: '+document.getElementById('styleVideo').value+
+'. Descripción: '+p;
+}
+if(type==='texto'){
+let p=document.getElementById('promptText').value.trim();
+if(!p){alert('Escribe primero tu idea.');return false;}
+result='Crear contenido de tipo '+document.getElementById('textType').value+
+'. Idea principal: '+p;
+}
+document.getElementById('result').value=result;
+document.getElementById('status').textContent='Contenido preparado correctamente.';
+return true;
+}
+
+async function prepareAndCopy(type){
+if(makePrompt(type)){
+await copyResult();
+}
+}
+
+async function copyResult(){
+let area=document.getElementById('result');
+if(!area.value){alert('Primero prepara un contenido.');return;}
+try{
+if(navigator.clipboard && navigator.clipboard.writeText){
+await navigator.clipboard.writeText(area.value);
+}else{
+throw new Error('Clipboard no disponible');
+}
+alert('¡Copiado correctamente!');
+}catch(e){
+area.focus();
+area.select();
+area.setSelectionRange(0,area.value.length);
+alert('Selecciona Copiar en el menú de tu teléfono.');
+}
+}
+
+let currentImage=null;
+document.getElementById('photo').addEventListener('change',function(e){
+const file=e.target.files[0];
+if(!file)return;
+if(!file.type.startsWith('image/')){
+alert('Selecciona un archivo de imagen.');
+return;
+}
+if(currentImage)URL.revokeObjectURL(currentImage);
+currentImage=URL.createObjectURL(file);
+const img=document.getElementById('preview');
+img.src=currentImage;
+img.hidden=false;
+document.getElementById('status').textContent='Imagen cargada correctamente.';
+});
+</script>
+</body>
+</html>
