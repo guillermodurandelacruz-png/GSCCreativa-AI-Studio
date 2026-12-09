@@ -5,36 +5,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10152b">
-<title>GDCreativa AI Studio</title>
+<title>GDC AI Studio</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10152b;color:white;font-family:Arial,sans-serif}
-header{padding:25px 15px;text-align:center;background:linear-gradient(120deg,#18264d,#5635a8)}
-header h1{margin:0;font-size:25px}
-header p{color:#ddd;font-size:13px}
-main{padding:16px;max-width:650px;margin:auto}
-.card{background:#1b2440;border:1px solid #303c60;border-radius:15px;padding:17px;margin-bottom:15px}
+header{text-align:center;padding:25px 15px;background:linear-gradient(120deg,#18264d,#5635a8)}
+header h1{margin:0;font-size:26px}
+header p{color:#ddd;font-size:14px}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:#1b2440;border:1px solid #354568;border-radius:15px;padding:17px;margin-bottom:15px}
 h2{font-size:19px}
-.tabs{display:flex;gap:8px}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#8060ef;color:white;font-size:15px;font-weight:bold;margin-top:12px}
-.tabs button{margin:0;padding:12px 5px;font-size:13px}
+.tabs{display:flex;gap:7px}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#8050ef;color:white;font-size:15px;font-weight:bold;margin-top:10px}
+.tabs button{padding:12px 5px;font-size:13px}
 button.active{background:#a17bff}
 .secondary{background:#344568}
 label{display:block;margin:13px 0 7px;font-size:14px}
 input,textarea,select{width:100%;padding:13px;border:1px solid #465477;border-radius:9px;background:#101a32;color:white;font-size:15px}
 textarea{min-height:110px;resize:vertical}
 .preview{width:100%;max-height:300px;object-fit:contain;margin-top:12px;border-radius:10px}
+.result{white-space:pre-wrap;background:#101a32;padding:12px;border-radius:9px;min-height:70px;overflow-wrap:anywhere}
 .status{color:#b7c6e9;font-size:13px;line-height:1.6}
+section[hidden]{display:none}
 footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
-<h1>✨ GDCreativa AI Studio</h1>
+<h1>✨ GDC AI Studio</h1>
 <p>Tu espacio de creación digital</p>
 </header>
-
 <main>
 <div class="card">
 <h2>🚀 Bienvenido</h2>
@@ -48,13 +48,13 @@ footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 
 <section id="imagen" class="card">
 <h2>🖼️ Estudio de imágenes</h2>
-<label>Describe tu imagen</label>
-<textarea id="promptImg" placeholder="Describe la imagen que quieres crear..."></textarea>
+<label>Describe la imagen que quieres crear</label>
+<textarea id="promptImg" placeholder="Ejemplo: un dragón realista sobre una montaña..."></textarea>
 <label>Estilo artístico</label>
 <select id="styleImg">
 <option>Realista</option>
 <option>Cinematográfico</option>
-<option>Fantasía</option>
+<option>Fantástico</option>
 <option>Anime</option>
 <option>3D profesional</option>
 <option>Fotografía artística</option>
@@ -65,8 +65,14 @@ footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 <option>Vertical 9:16</option>
 <option>Horizontal 16:9</option>
 </select>
-<button onclick="makePrompt('imagen')">Preparar imagen</button>
-<button class="secondary" onclick="prepareAndCopy('imagen')">Preparar y copiar</button>
+<button onclick="makeImage()">Preparar imagen</button>
+<div id="imageResult" class="result">Aquí aparecerá tu instrucción para generar la imagen.</div>
+<button class="secondary" onclick="copyText('imageResult')">Copiar instrucción</button>
+<hr>
+<h3>Vista previa de imágenes</h3>
+<label>Selecciona una imagen de tu teléfono</label>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" class="preview" hidden>
 </section>
 
 <section id="video" class="card" hidden>
@@ -79,6 +85,7 @@ footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 <option>10 segundos</option>
 <option>15 segundos</option>
 <option>30 segundos</option>
+<option>60 segundos</option>
 </select>
 <label>Estilo</label>
 <select id="styleVideo">
@@ -86,9 +93,11 @@ footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 <option>Realista</option>
 <option>Documental</option>
 <option>Animación 3D</option>
+<option>Educativo</option>
 </select>
-<button onclick="makePrompt('video')">Preparar vídeo</button>
-<button class="secondary" onclick="prepareAndCopy('video')">Preparar y copiar</button>
+<button onclick="makeVideo()">Preparar proyecto de vídeo</button>
+<div id="videoResult" class="result">Aquí aparecerá tu proyecto.</div>
+<button class="secondary" onclick="copyText('videoResult')">Copiar proyecto</button>
 </section>
 
 <section id="texto" class="card" hidden>
@@ -96,34 +105,25 @@ footer{text-align:center;padding:25px;color:#9ca9c9;font-size:12px}
 <label>Tipo de contenido</label>
 <select id="textType">
 <option>Enseñanza poderosa</option>
-<option>Guion para vídeo</option>
 <option>Historia inspiradora</option>
+<option>Guion para vídeo</option>
 <option>Publicación para redes</option>
-<option>Reflexión motivacional</option>
+<option>Descripción creativa</option>
 </select>
-<label>Tu idea</label>
-<textarea id="promptText" placeholder="Escribe tu idea..."></textarea>
-<button onclick="makePrompt('texto')">Preparar contenido</button>
-<button class="secondary" onclick="prepareAndCopy('texto')">Preparar y copiar</button>
+<label>Idea principal</label>
+<textarea id="promptText" placeholder="Escribe sobre qué quieres crear..."></textarea>
+<button onclick="makeText()">Preparar contenido</button>
+<div id="textResult" class="result">Aquí aparecerá tu contenido.</div>
+<button class="secondary" onclick="copyText('textResult')">Copiar contenido</button>
 </section>
 
 <div class="card">
-<h2>📁 Mis imágenes</h2>
-<p class="status">Selecciona una imagen de tu teléfono para visualizarla.</p>
-<input type="file" id="photo" accept="image/*">
-<img id="preview" class="preview" hidden alt="Vista previa">
-</div>
-
-<div class="card">
-<h2>📋 Resultado</h2>
-<textarea id="result" placeholder="Aquí aparecerá tu contenido..." readonly></textarea>
-<button class="secondary" onclick="copyResult()">Copiar resultado</button>
-<p class="status" id="status">GDCreativa AI Studio está lista.</p>
+<h3>📱 Estado de GDC</h3>
+<p class="status" id="status">Sistema iniciado correctamente. Herramientas locales disponibles.</p>
 </div>
 </main>
-
 <footer>
-GDCreativa AI Studio © 2026<br>
+GDC AI Studio © 2026<br>
 Creando nuevas posibilidades.
 </footer>
 
@@ -136,70 +136,73 @@ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'
 btn.classList.add('active');
 }
 
-function makePrompt(type){
-let result='';
-if(type==='imagen'){
+function makeImage(){
 let p=document.getElementById('promptImg').value.trim();
-if(!p){alert('Escribe primero tu idea.');return false;}
-result='Crear una imagen de estilo '+document.getElementById('styleImg').value+
-'. Formato: '+document.getElementById('formatImg').value+
-'. Descripción: '+p;
+if(!p){alert('Describe primero tu imagen.');return;}
+let r=`Crear una imagen de estilo ${document.getElementById('styleImg').value}.
+Formato: ${document.getElementById('formatImg').value}.
+Descripción: ${p}.
+Alta calidad, detalles definidos, composición profesional.`;
+document.getElementById('imageResult').textContent=r;
+document.getElementById('status').textContent='Instrucción de imagen preparada.';
 }
-if(type==='video'){
+
+function makeVideo(){
 let p=document.getElementById('promptVideo').value.trim();
-if(!p){alert('Describe primero tu vídeo.');return false;}
-result='Crear un vídeo de '+document.getElementById('duration').value+
-'. Estilo: '+document.getElementById('styleVideo').value+
-'. Descripción: '+p;
+if(!p){alert('Describe primero tu vídeo.');return;}
+let r=`PROYECTO DE VÍDEO GDC
+Duración: ${document.getElementById('duration').value}
+Estilo: ${document.getElementById('styleVideo').value}
+
+IDEA PRINCIPAL:
+${p}
+
+INDICACIONES:
+- Crear una escena inicial atractiva.
+- Desarrollar la acción con continuidad.
+- Mantener coherencia visual.
+- Finalizar con una escena impactante.`;
+document.getElementById('videoResult').textContent=r;
+document.getElementById('status').textContent='Proyecto de vídeo preparado.';
 }
-if(type==='texto'){
+
+function makeText(){
 let p=document.getElementById('promptText').value.trim();
-if(!p){alert('Escribe primero tu idea.');return false;}
-result='Crear contenido de tipo '+document.getElementById('textType').value+
-'. Idea principal: '+p;
-}
-document.getElementById('result').value=result;
-document.getElementById('status').textContent='Contenido preparado correctamente.';
-return true;
+if(!p){alert('Escribe primero tu idea.');return;}
+let r=`TIPO: ${document.getElementById('textType').value}
+
+TEMA: ${p}
+
+ESTRUCTURA PROPUESTA:
+1. Introducción que capte la atención.
+2. Desarrollo claro y profundo.
+3. Ejemplos que ayuden a comprender.
+4. Conclusión poderosa.
+5. Mensaje final para recordar.`;
+document.getElementById('textResult').textContent=r;
+document.getElementById('status').textContent='Estructura de contenido preparada.';
 }
 
-async function prepareAndCopy(type){
-if(makePrompt(type)){
-await copyResult();
-}
-}
-
-async function copyResult(){
-let area=document.getElementById('result');
-if(!area.value){alert('Primero prepara un contenido.');return;}
+async function copyText(id){
+let t=document.getElementById(id).textContent;
 try{
-if(navigator.clipboard && navigator.clipboard.writeText){
-await navigator.clipboard.writeText(area.value);
-}else{
-throw new Error('Clipboard no disponible');
-}
+await navigator.clipboard.writeText(t);
 alert('¡Copiado correctamente!');
 }catch(e){
-area.focus();
-area.select();
-area.setSelectionRange(0,area.value.length);
-alert('Selecciona Copiar en el menú de tu teléfono.');
+let a=document.createElement('textarea');
+a.value=t;document.body.appendChild(a);
+a.select();document.execCommand('copy');a.remove();
+alert('Contenido seleccionado para copiar.');
 }
 }
 
-let currentImage=null;
-document.getElementById('photo').addEventListener('change',function(e){
-const file=e.target.files[0];
-if(!file)return;
-if(!file.type.startsWith('image/')){
-alert('Selecciona un archivo de imagen.');
-return;
-}
-if(currentImage)URL.revokeObjectURL(currentImage);
-currentImage=URL.createObjectURL(file);
-const img=document.getElementById('preview');
-img.src=currentImage;
-img.hidden=false;
+document.getElementById('photo').addEventListener('change',function(){
+let f=this.files[0];
+if(!f)return;
+if(!f.type.startsWith('image/')){alert('Selecciona una imagen.');return;}
+let url=URL.createObjectURL(f);
+let img=document.getElementById('preview');
+img.src=url;img.hidden=false;
 document.getElementById('status').textContent='Imagen cargada correctamente.';
 });
 </script>
